@@ -1,4 +1,4 @@
-type Filter = 'all' | 'active' | 'completed'
+import type { Filter } from '../types'
 
 type SearchBarProps = {
   query: string

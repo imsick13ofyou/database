@@ -1,16 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
-import { HabitForm } from './components/HabitForm'
-import { HabitList } from './components/HabitList'
-import { SearchBar } from './components/SearchBar'
-import { StatsPanel } from './components/StatsPanel'
-
-export type Habit = {
-  id: number
-  title: string
-  category: string
-  completed: boolean
-}
+import { HomePage } from './pages/HomePage'
+import { IdeasPage } from './pages/IdeasPage'
+import type { Habit } from './types'
 
 const initialHabits: Habit[] = [
   { id: 1, title: 'Прочитать 20 страниц', category: 'Учеба', completed: true },
@@ -18,12 +11,26 @@ const initialHabits: Habit[] = [
   { id: 3, title: 'Повторить React props', category: 'Учеба', completed: false },
 ]
 
-type Filter = 'all' | 'active' | 'completed'
+const storageKey = 'habit-tracker-items'
 
 function App() {
-  const [habits, setHabits] = useState<Habit[]>(initialHabits)
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
+  const [habits, setHabits] = useState<Habit[]>(() => {
+    const savedHabits = localStorage.getItem(storageKey)
+
+    if (!savedHabits) {
+      return initialHabits
+    }
+
+    try {
+      return JSON.parse(savedHabits) as Habit[]
+    } catch {
+      return initialHabits
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(storageKey, JSON.stringify(habits))
+  }, [habits])
 
   const addHabit = (title: string, category: string) => {
     const habit: Habit = {
@@ -58,48 +65,41 @@ function App() {
     )
   }
 
-  const filteredHabits = habits.filter((habit) => {
-    const matchesQuery =
-      habit.title.toLowerCase().includes(query.toLowerCase()) ||
-      habit.category.toLowerCase().includes(query.toLowerCase())
-
-    if (filter === 'active') {
-      return matchesQuery && !habit.completed
-    }
-
-    if (filter === 'completed') {
-      return matchesQuery && habit.completed
-    }
-
-    return matchesQuery
-  })
-
   return (
-    <main className="app">
-      <section className="app-header">
+    <div className="app-shell">
+      <header className="topbar">
         <div>
           <p className="eyebrow">React mini project</p>
           <h1>Трекер привычек</h1>
         </div>
-        <StatsPanel habits={habits} />
-      </section>
 
-      <HabitForm onAddHabit={addHabit} />
+        <nav className="nav">
+          <NavLink to="/">Мои привычки</NavLink>
+          <NavLink to="/ideas">Идеи из API</NavLink>
+        </nav>
+      </header>
 
-      <SearchBar
-        query={query}
-        filter={filter}
-        onQueryChange={setQuery}
-        onFilterChange={setFilter}
-      />
-
-      <HabitList
-        habits={filteredHabits}
-        onToggleHabit={toggleHabit}
-        onUpdateHabit={updateHabit}
-        onDeleteHabit={deleteHabit}
-      />
-    </main>
+      <main className="app">
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                habits={habits}
+                onAddHabit={addHabit}
+                onToggleHabit={toggleHabit}
+                onUpdateHabit={updateHabit}
+                onDeleteHabit={deleteHabit}
+              />
+            }
+          />
+          <Route
+            path="/ideas"
+            element={<IdeasPage habits={habits} onAddHabit={addHabit} />}
+          />
+        </Routes>
+      </main>
+    </div>
   )
 }
 

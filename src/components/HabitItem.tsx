@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Habit } from '../App'
+import type { Habit } from '../types'
 
 type HabitItemProps = {
   habit: Habit
@@ -51,6 +51,7 @@ export function HabitItem({
             <option>Здоровье</option>
             <option>Дом</option>
             <option>Работа</option>
+            <option>Идея из API</option>
           </select>
         </div>
       ) : (

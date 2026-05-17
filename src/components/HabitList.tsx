@@ -1,5 +1,5 @@
-import type { Habit } from '../App'
 import { HabitItem } from './HabitItem'
+import type { Habit } from '../types'
 
 type HabitListProps = {
   habits: Habit[]

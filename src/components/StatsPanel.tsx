@@ -1,4 +1,4 @@
-import type { Habit } from '../App'
+import type { Habit } from '../types'
 
 type StatsPanelProps = {
   habits: Habit[]
