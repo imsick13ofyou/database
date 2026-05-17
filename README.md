@@ -25,7 +25,3 @@ npm run dev
 ```bash
 npm run build
 ```
-
-## Отчет
-
-Файл отчета находится в корне проекта: `report.doc`.
